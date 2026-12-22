@@ -1,0 +1,27 @@
+(* MiniLang. Расширенная форма Бэкуса — Наура. *)
+Program     = { Statement }, EOF ;
+Statement   = Declaration | Assignment | Print | If | While ;
+Declaration = Type, Identifier, "=", Expr, ";" ;
+Type        = "int" | "float" ;
+Assignment  = Identifier, "=", Expr, ";" ;
+Print       = "print", Expr, ";" ;
+If          = "if", "(", Expr, ")", Block, [ "else", Block ] ;
+While       = "while", "(", Expr, ")", Block ;
+Block       = "{", { Statement }, "}" ;
+
+Expr        = Sum, [ CompareOp, Sum ] ;
+CompareOp   = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
+Sum         = Term, { ( "+" | "-" ), Term } ;
+Term        = Unary, { ( "*" | "/" ), Unary } ;
+Unary       = "-", Unary | Primary ;
+Primary     = Integer | Real | Identifier | "(", Expr, ")" ;
+
+Integer     = Digit, { Digit } ;
+Real        = Integer, ".", Digit, { Digit } ;
+Identifier  = Letter, { Letter | Digit } ;
+Letter      = "A" … "Z" | "a" … "z" | "_" ;
+Digit       = "0" … "9" ;
+
+(* Ключевые слова зарезервированы; регистр учитывается.
+   Пробелы, табуляция, CR/LF и комментарии // до конца строки игнорируются.
+   EOF — специальный токен, соответствующий концу исходного файла. *)

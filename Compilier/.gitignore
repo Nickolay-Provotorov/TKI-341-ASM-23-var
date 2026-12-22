@@ -1,0 +1,10 @@
+compiler
+compiler.o
+output
+output.o
+output.asm
+__pycache__/
+*.gas
+*.gas.o
+*.gas.s
+*.bin
