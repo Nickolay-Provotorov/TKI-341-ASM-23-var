@@ -1,4 +1,3 @@
-; ---------- Генерация NASM-кода ----------
 section .data
 cg_data db "bits 32",10,"section .data",10,0
 cg_bss db "section .bss",10,0
@@ -66,7 +65,6 @@ cg_float_ops dd cg_fadd,cg_fsub,cg_fmul,cg_fdiv
 cg_mixed_ops dd cg_fiadd,cg_fisub,cg_fimul,cg_fidiv
 cg_int_set dd cg_sete,cg_setne,cg_setl,cg_setle,cg_setg,cg_setge
 cg_float_set dd cg_sete,cg_setne,cg_setb,cg_setbe,cg_seta,cg_setae
-; Включаем текст runtime.asm внутрь самого компилятора.
 runtime_text:
     incbin "runtime.asm"
     db 0
@@ -76,7 +74,6 @@ generate_code:
     mov dword [label_count],0
     lea esi,[cg_data]
     call emit
-    ; Константы float: отдельный именованный qword для каждого узла.
     xor ebx,ebx
     lea edi,[ast_pool]
 .constants:
@@ -125,7 +122,6 @@ generate_code:
     call emit
     ret
 
-; EAX — адрес оператора. BLOCK хранит связанный список детей.
 gen_stmt:
     test eax,eax
     jz .return
@@ -191,9 +187,9 @@ gen_stmt:
     jmp .done
 .if:
     call new_label
-    mov edi,eax                 ; ложная ветвь
+    mov edi,eax
     call new_label
-    mov ebp,eax                 ; конец if
+    mov ebp,eax
     mov eax,[ebx+N_LEFT]
     call gen_expr
     mov eax,edi
@@ -211,9 +207,9 @@ gen_stmt:
     jmp .done
 .while:
     call new_label
-    mov edi,eax                 ; начало цикла
+    mov edi,eax
     call new_label
-    mov ebp,eax                 ; выход
+    mov ebp,eax
     mov eax,edi
     call emit_label
     mov eax,[ebx+N_LEFT]
@@ -260,9 +256,6 @@ emit_label:
     call emit
     ret
 
-; Каждое выражение оставляет 8 байт в СТЕКЕ ЦЕЛЕВОЙ программы.
-; int: младшие 4 байта — знаковое число, старшие 4 = 0.
-; float: все 8 байт — IEEE-754 double.
 gen_expr:
     pusha
     mov ebx,eax
@@ -341,7 +334,6 @@ gen_expr:
     popa
     ret
 
-; EDI — узел, тип определяет команду загрузки с вершины стека.
 load_top:
     lea esi,[cg_fild_top]
     cmp dword [edi+N_TYPE],TYPE_FLOAT
@@ -360,7 +352,6 @@ load_left:
     call emit
     ret
 
-; EBX — узел BINARY. Сначала генерируем оба поддерева.
 gen_binary:
     mov eax,[ebx+N_LEFT]
     call gen_expr
@@ -437,7 +428,6 @@ gen_binary:
     call emit
     ret
 .float_compare:
-    ; ST0=левый, ST1=правый; после FCOMIP убирается левый операнд.
     mov edi,[ebx+N_RIGHT]
     call load_top
     mov edi,[ebx+N_LEFT]

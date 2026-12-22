@@ -1,4 +1,3 @@
-; ---------- Синтаксический и семантический анализ ----------
 section .data
 msg_expected db "unexpected token; expected ",0
 msg_stmt db "expected declaration, assignment, print, if or while",0
@@ -30,7 +29,6 @@ nn11 db "IDENTIFIER",0
 node_names dd nn0,nn1,nn2,nn3,nn4,nn5,nn6,nn7,nn8,nn9,nn10,nn11
 
 section .text
-; EAX = вид узла. Возвращает адрес нулевого узла фиксированного размера.
 ast_alloc:
     mov edx,[ast_count]
     cmp edx,MAX_NODES
@@ -51,13 +49,11 @@ ast_alloc:
     lea esi,[msg_nodes]
     jmp parse_error
 
-; Возвращает код текущего токена; EDI не меняется.
 peek:
     mov edx,[cur_token]
     mov eax,[edx+T_TYPE]
     ret
 
-; EAX = ожидаемый тип. EDI = адрес прочитанного токена.
 expect:
     mov edi,[cur_token]
     cmp eax,[edi+T_TYPE]
@@ -101,7 +97,6 @@ parser:
     call parse_list
     ret
 
-; EAX = завершающий токен; результат — BLOCK со списком операторов.
 parse_list:
     push ebx
     push esi
@@ -110,8 +105,8 @@ parse_list:
     mov ebp,eax
     mov eax,NODE_BLOCK
     call ast_alloc
-    mov ebx,eax                 ; BLOCK
-    xor esi,esi                 ; последний добавленный оператор
+    mov ebx,eax
+    xor esi,esi
 .loop:
     call peek
     cmp eax,ebp
@@ -161,11 +156,11 @@ parse_decl:
     push esi
     push edi
     push ebp
-    mov ebx,eax                 ; TOKEN_INT/FLOAT = TYPE_INT/FLOAT
+    mov ebx,eax
     call expect
     mov eax,TOKEN_IDENTIFIER
     call expect
-    mov ebp,edi                 ; имя
+    mov ebp,edi
     mov eax,TOKEN_ASSIGN
     call expect
     call parse_expr
@@ -310,7 +305,6 @@ parse_block:
     mov esi,eax
     mov eax,TOKEN_RBRACE
     call expect
-    ; Конец области видимости: скрываем ее переменные, но оставляем слоты.
     mov ecx,[symbol_count]
     lea edi,[symbols]
     mov edx,[scope_depth]
@@ -332,7 +326,6 @@ parse_block:
     pop ebx
     ret
 
-; EAX = тип назначения, ESI = дерево выражения.
 check_assignment_type:
     cmp eax,TYPE_INT
     jne .ok
@@ -344,7 +337,6 @@ check_assignment_type:
     lea esi,[msg_types]
     jmp parse_error
 
-; EDI = токен имени, EAX = тип. Возвращает номер нового символа.
 declare_symbol:
     push ebx
     push esi
@@ -392,7 +384,6 @@ declare_symbol:
     lea esi,[msg_symbols]
     jmp parse_error
 
-; EDI = токен имени. Ищем с конца для поддержки затенения.
 lookup_symbol:
     push esi
     push edi
@@ -419,7 +410,6 @@ lookup_symbol:
     lea esi,[msg_undefined]
     jmp fatal_line
 
-; Expr = Sum [ CompareOp Sum ].
 parse_expr:
     push ebx
     push esi
@@ -447,7 +437,6 @@ parse_expr:
     pop ebx
     ret
 
-; Sum = Term { ("+" | "-") Term }.
 parse_sum:
     push ebx
     push esi
@@ -478,7 +467,6 @@ parse_sum:
     pop ebx
     ret
 
-; Term = Unary { ("*" | "/") Unary }.
 parse_term:
     push ebx
     push esi
@@ -509,7 +497,6 @@ parse_term:
     pop ebx
     ret
 
-; Unary = "-" Unary | Primary.
 parse_unary:
     push esi
     push edi
@@ -576,7 +563,7 @@ parse_primary:
     call expect
     mov eax,NODE_FLOAT
     call ast_alloc
-    mov [eax+N_VALUE],edi       ; токен хранит десятичный текст
+    mov [eax+N_VALUE],edi
     mov dword [eax+N_TYPE],TYPE_FLOAT
     jmp .done
 .identifier:
@@ -603,7 +590,6 @@ parse_primary:
     pop ebx
     ret
 
-; EAX=оператор, EBX=левый узел, ESI=правый. Возвращает BINARY.
 make_bin:
     push edi
     mov edi,eax
@@ -626,8 +612,6 @@ make_bin:
     pop edi
     ret
 
-; ---------- Печать AST ----------
-; EAX = узел (0 значит пусто), ECX = уровень вложенности.
 dump_ast:
     test eax,eax
     jz .return

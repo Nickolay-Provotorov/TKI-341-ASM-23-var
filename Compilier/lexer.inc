@@ -1,4 +1,3 @@
-; ---------- Лексический анализ ----------
 section .data
 kw_int db "int",0
 kw_float db "float",0
@@ -8,7 +7,6 @@ kw_else db "else",0
 kw_while db "while",0
 keywords dd kw_int,TOKEN_INT,kw_float,TOKEN_FLOAT,kw_print,TOKEN_PRINT
          dd kw_if,TOKEN_IF,kw_else,TOKEN_ELSE,kw_while,TOKEN_WHILE,0,0
-; Названия токенов для демонстрационного дампа.
 tn0 db "EOF",0
 tn1 db "INT",0
 tn2 db "FLOAT",0
@@ -46,7 +44,6 @@ msg_token_line db "line ",0
 msg_token_sep db " : ",0
 
 section .text
-; ESI указывает на исходник. LODSB загружает AL и увеличивает ESI.
 lexer_main:
     mov dword [tokens_count],0
     mov dword [line_number],1
@@ -186,7 +183,6 @@ lexer_main:
     call add_token
     ret
 
-; AL = символ, EDX=1 если буква или '_', иначе EDX=0.
 is_letter:
     xor edx,edx
     cmp al,'_'
@@ -204,7 +200,6 @@ is_letter:
 .end:
     ret
 
-; AL уже содержит первую цифру, ESI указывает на следующий символ.
 lex_number:
     dec esi
     xor ecx,ecx
@@ -266,7 +261,6 @@ lex_identifier:
     jmp .loop
 .finish:
     mov byte [temp_buffer+T_TEXT+ecx],0
-    ; Сохраняем позицию в исходнике, пока сравниваем с ключевыми словами.
     push esi
     lea esi,[temp_buffer+T_TEXT]
     lea ebx,[keywords]

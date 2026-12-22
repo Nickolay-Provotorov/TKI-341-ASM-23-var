@@ -1,5 +1,3 @@
-; Вспомогательные функции, добавляемые к сгенерированной программе.
-; Никаких внешних библиотек: Linux int 0x80 и x87.
 section .data
 rt_scale dd 1000000
 rt_minus db 45
@@ -17,7 +15,6 @@ rt_digits resb 16
 rt_scaled resq 1
 
 section .text
-; EAX — знаковое целое.
 rt_print_int:
     pusha
     test eax,eax
@@ -34,7 +31,6 @@ rt_print_int:
     popa
     ret
 
-; EAX — беззнаковое целое.
 rt_print_uint:
     pusha
     lea edi,[rt_digits+16]
@@ -54,7 +50,6 @@ rt_print_uint:
     popa
     ret
 
-; Аргумент double в стеке: [esp+4] в момент входа.
 rt_print_float:
     pusha
     mov esi,[esp+40]
@@ -108,7 +103,6 @@ rt_newline:
     popa
     ret
 
-; ECX — адрес, EDX — размер. Обрабатывает неполный write.
 rt_write:
     pusha
 .loop:

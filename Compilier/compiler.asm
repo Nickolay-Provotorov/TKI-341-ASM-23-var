@@ -1,7 +1,5 @@
-; MiniLang: учебный компилятор, целиком на NASM x86 (32 бита), Linux.
 bits 32
 
-; Номера исходных токенов сохранены из первого лексера.
 %define TOKEN_EOF           0
 %define TOKEN_INT           1
 %define TOKEN_FLOAT         2
@@ -37,7 +35,6 @@ bits 32
 %define MAX_TOKENS      4096
 %define MAX_SOURCE     16384
 
-; Узел AST: тип, значение, дети, следующий оператор и тип выражения.
 %define NODE_BLOCK         1
 %define NODE_DECL          2
 %define NODE_ASSIGN        3
@@ -62,7 +59,6 @@ bits 32
 %define TYPE_INT            1
 %define TYPE_FLOAT          2
 
-; Символ: адрес имени, тип, глубина области видимости, признак активности.
 %define S_NAME              0
 %define S_TYPE              4
 %define S_DEPTH             8
@@ -74,9 +70,9 @@ section .data
 default_input db "test.myl",0
 default_output db "output.asm",0
 msg_usage db "Usage: ./compiler [source.myl [output.asm]]",10,0
-msg_source db "=== SOURCE ===",10,0
-msg_tokens db "=== TOKENS ===",10,0
-msg_ast db "=== AST ===",10,0
+msg_source db "SOURCE:",10,0
+msg_tokens db "TOKENS:",10,0
+msg_ast db "AST:",10,0
 msg_ok db "Generated: ",0
 msg_error db "Error",0
 msg_line db " at line ",0
@@ -167,17 +163,14 @@ _start:
     xor ecx,ecx
     call dump_ast
 
-    ; Открываем целевой файл только после успешного синтаксического анализа.
     mov eax,5
     mov ebx,[output_path]
-    mov ecx,65                  ; O_WRONLY | O_CREAT (пока без O_TRUNC)
-    mov edx,420                 ; 0644
+    mov ecx,65
+    mov edx,420
     int 0x80
     test eax,eax
     js .create_error
     mov [output_fd],eax
-    ; Сравнение устройства и inode через fstat64 защищает исходник
-    ; даже при альтернативном пути, символической или жесткой ссылке.
     mov ebx,eax
     lea ecx,[output_stat]
     mov eax,197
@@ -197,7 +190,7 @@ _start:
     cmp eax,[output_stat+92]
     je .same
 .truncate:
-    mov eax,93                  ; ftruncate(fd,0)
+    mov eax,93
     mov ebx,[output_fd]
     xor ecx,ecx
     int 0x80
@@ -235,7 +228,6 @@ _start:
     lea esi,[msg_write]
     jmp fatal
 
-; Загрузка исходного файла: read может вернуть меньше запрошенного.
 read_source:
     mov eax,5
     mov ebx,[input_path]
@@ -247,7 +239,7 @@ read_source:
     mov [input_fd],eax
     mov ebx,eax
     lea ecx,[input_stat]
-    mov eax,197                 ; fstat64 на Linux i386
+    mov eax,197
     int 0x80
     test eax,eax
     js .bad_stat
@@ -298,7 +290,6 @@ read_source:
     lea esi,[msg_nul]
     jmp fatal
 
-; ESI = строка с завершающим нулем. Сохраняет регистры.
 emit:
     pusha
     mov ecx,esi
@@ -323,12 +314,10 @@ emit:
     popa
     ret
 .fail:
-    ; Не вызываем fatal через emit повторно при ошибке write.
     mov eax,1
     mov ebx,2
     int 0x80
 
-; EAX = беззнаковое число, печатается десятичными цифрами.
 print_uint:
     pusha
     lea edi,[number_buffer+15]
@@ -347,7 +336,6 @@ print_uint:
     popa
     ret
 
-; Сравнение строк ESI и EDI. EAX=1 при равенстве, 0 иначе.
 strcmp:
     push esi
     push edi
@@ -373,7 +361,6 @@ strcmp:
     pop esi
     ret
 
-; fatal: ESI = сообщение. fatal_line: EAX = строка исходника.
 fatal:
     xor eax,eax
 fatal_line:
